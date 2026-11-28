@@ -21,7 +21,8 @@ const {
   createExchange,
   closeExchange,
   getSupportedExchanges,
-  getEnabledExchanges
+  getEnabledExchanges,
+  getExchangeCapabilities
 } = require('./exchanges');
 
 // ==========================================
@@ -716,6 +717,7 @@ app.get('/api/exchanges', (req, res) => {
   const exchanges = supported.map(item => {
     const id = normalizeExchangeId(item);
     const key = String(id || '').toLowerCase();
+    const capabilities = getExchangeCapabilities(id);
     const scan = scanById.get(key);
     const books = bookStats.get(key) || { checked: 0, valid: 0, rejected: 0 };
     const enabledNow = enabled.includes(id);
@@ -734,6 +736,13 @@ app.get('/api/exchanges', (req, res) => {
       enabled: enabledNow,
       supported: item?.supported === true,
       market: 'spot',
+      apiCapabilities: {
+        fetchTickers: capabilities.fetchTickers === true,
+        fetchOrderBook: capabilities.fetchOrderBook === true,
+        watchTicker: capabilities.watchTicker === true,
+        authenticated: capabilities.authenticated === true,
+        realOrdersEnabled: capabilities.realOrdersEnabled === true
+      },
       connected: tickerConnected,
       tickerStatus: !enabledNow ? 'disabled' :
         !scan ? 'not_checked' :
