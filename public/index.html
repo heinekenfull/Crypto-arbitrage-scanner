@@ -1002,6 +1002,12 @@ async function loadExchanges() {
             '; rejeitados: ' + exchange.booksRejected;
         }
       }
+      const capabilities = exchange.apiCapabilities || {};
+      const apiSupport = 'Suporte CCXT: tickers ' +
+        (capabilities.fetchTickers ? 'OK' : 'indisponível') +
+        ' · livro ' +
+        (capabilities.fetchOrderBook ? 'OK' : 'indisponível');
+      details.textContent += (details.textContent ? ' · ' : '') + apiSupport;
       if (exchange.tickerError) details.title = exchange.tickerError;
       item.appendChild(details);
       container.appendChild(item);
